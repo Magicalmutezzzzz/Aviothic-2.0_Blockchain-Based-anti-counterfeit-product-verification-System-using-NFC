@@ -1,1 +1,3 @@
 # Aviothic-2.0_Blockchain-Based-anti-counterfeit-product-verification-System-using-NFC
+
+Description:Counterfeit products are a multi-billion dollar problem, eroding consumer trust and harming legitimate businesses. Existing verification systems are either centralized, easy to tamper with, or not user-friendly. Our solution tackles this by combining Ethereum smart contracts with NFC-based product tagging, enabling instant, tamper-proof verification and seamless ownership transfers. This ensures that every product’s journey from manufacturer to end user is transparent, verifiable, and fraud-resistant
