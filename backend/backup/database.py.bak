@@ -1,0 +1,22 @@
+# backend/services/database.py
+from pymongo import MongoClient
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://127.0.0.1:27017/resqtech")
+client = MongoClient(MONGO_URI)
+db = client.get_default_database() if client else client["resqtech"]
+products = db.products
+
+def create_product(doc: dict):
+    """Insert product doc (contains tokenId, manufacturer, metadata, token_uri etc.)"""
+    products.insert_one(doc)
+    return doc
+
+def get_by_token(token_id: int):
+    return products.find_one({"tokenId": int(token_id)})
+
+def update_owner(token_id: int, owner_address: str):
+    products.update_one({"tokenId": int(token_id)}, {"$set": {"owner": owner_address}})
+    return get_by_token(token_id)

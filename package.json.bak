@@ -1,0 +1,17 @@
+{
+  "name": "blockchain-nfc-verification-system",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.1.0",
+    "@nomicfoundation/hardhat-ethers": "^4.0.2",
+    "@nomicfoundation/hardhat-toolbox": "^6.1.0",
+    "chai": "^6.2.0",
+    "ethers": "^6.15.0",
+    "hardhat": "^2.26.3"
+  },
+  "overrides": {
+    "string-width-cjs": "5.1.1"
+  },
+  "type": "module"
+}

@@ -1,0 +1,30 @@
+# Node.js
+node_modules/
+frontend/node_modules/
+package-lock.json
+
+# Python
+__pycache__/
+*.pyc
+venv/
+backend/venv/
+.env
+*.env
+
+# Hardhat
+cache/
+artifacts/
+
+# IDE & OS
+.vscode/
+.DS_Store
+
+# Build outputs
+dist/
+frontend/dist/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

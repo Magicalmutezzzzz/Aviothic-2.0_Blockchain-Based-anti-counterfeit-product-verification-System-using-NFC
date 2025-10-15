@@ -1,0 +1,118 @@
+from flask import Blueprint, request, jsonify
+from services import database, blockchain
+
+bp = Blueprint("products", __name__, url_prefix="")
+
+def json_error(message, code=400):
+    return jsonify({"error": message}), code
+
+@bp.route("/verify/<int:token_id>", methods=["GET"])
+def verify(token_id):
+    """
+    Verify product info by token id.
+    Response JSON:
+      { tokenId, serial, manufacturer, metadata, owner_in_db, owner_on_chain (nullable) }
+    """
+    try:
+        # 1) fetch from DB (may return None)
+        product = database.get_product_by_token(token_id)
+        if not product:
+            return json_error(f"Product with token {token_id} not found", 404)
+
+        # normalize response
+        resp = {
+            "tokenId": int(product.get("tokenId")) if product.get("tokenId") is not None else token_id,
+            "serial": product.get("serial"),
+            "manufacturer": product.get("manufacturer"),
+            "metadata": product.get("metadata", {}),
+            "owner_in_db": product.get("owner"),
+            "owner_on_chain": None,  # filled below if possible
+        }
+
+        # 2) Try blockchain lookup only if service exposes owner_of & is usable
+        owner_on_chain = None
+        try:
+            owner_fn = getattr(blockchain, "owner_of", None)
+            # if owner_fn is callable, call it
+            if callable(owner_fn):
+                # owner_of might expect tokenId (int or str)
+                owner_on_chain = owner_fn(token_id)
+                # normalize empty responses
+                if owner_on_chain is None:
+                    owner_on_chain = None
+        except Exception as e:
+            # do not crash - log and continue with None
+            print("Blockchain lookup error:", e)
+            owner_on_chain = None
+
+        resp["owner_on_chain"] = owner_on_chain
+        return jsonify(resp)
+    except Exception as e:
+        # catch-all: return JSON so frontend gets an error object (not HTML)
+        print("verify() error:", e)
+        return jsonify({"error": "Internal server error", "details": str(e)}), 500
+
+
+@bp.route("/products", methods=["POST"])
+def register_product():
+    """
+    Registers a product (simple DB insert). Expects JSON body with:
+    { tokenId, serial, manufacturer, metadata?, owner? }
+    """
+    try:
+        data = request.get_json(force=True)
+        if not data:
+            return json_error("Missing JSON body", 400)
+
+        tokenId = data.get("tokenId")
+        if tokenId is None:
+            return json_error("tokenId is required", 400)
+
+        # Save to DB (database.save_product should be implemented)
+        saved = database.save_product({
+            "tokenId": int(tokenId),
+            "serial": data.get("serial"),
+            "manufacturer": data.get("manufacturer"),
+            "metadata": data.get("metadata", {}),
+            "owner": data.get("owner"),
+        })
+
+        return jsonify({"ok": True, "saved": saved}), 201
+    except Exception as e:
+        print("register_product error:", e)
+        return jsonify({"error": "Internal server error", "details": str(e)}), 500
+
+
+@bp.route("/transfer", methods=["POST"])
+def transfer():
+    """
+    Transfer ownership endpoint. Body: { tokenId, from, to }
+    This will update DB and optionally call blockchain transfer if available.
+    """
+    try:
+        data = request.get_json(force=True)
+        if not data:
+            return json_error("Missing JSON body", 400)
+
+        tokenId = data.get("tokenId")
+        new_owner = data.get("to")
+        if tokenId is None or new_owner is None:
+            return json_error("tokenId and to fields are required", 400)
+
+        # Update DB owner (database.update_owner should be implemented)
+        updated = database.update_owner(int(tokenId), new_owner)
+
+        # optional: if blockchain.transfer_ownership exists, call it (non-blocking)
+        transfer_fn = getattr(blockchain, "transfer_ownership", None)
+        tx_result = None
+        if callable(transfer_fn):
+            try:
+                tx_result = transfer_fn(int(tokenId), new_owner)
+            except Exception as e:
+                print("Blockchain transfer error:", e)
+                # keep going, do not fail the whole request
+
+        return jsonify({"ok": True, "updated": updated, "tx": tx_result}), 200
+    except Exception as e:
+        print("transfer error:", e)
+        return jsonify({"error": "Internal server error", "details": str(e)}), 500
