@@ -1,8 +1,8 @@
 # 🔗 Blockchain-Based NFC Product Verification System  
 ### 🚀 Developed by Team **ResQTech** | For **Aviothic 2.0 Hackathon**
 
-![GitHub last commit](https://img.shields.io/github/last-commit/Magicalmutezzzzz/blockchain-nfc-verification-system)
-![GitHub repo size](https://img.shields.io/github/repo-size/Magicalmutezzzzz/blockchain-nfc-verification-system)
+![GitHub last commit](https://img.shields.io/github/last-commit/Magicalmutezzzzz/Aviothic-2.0_ResQTech)
+![GitHub repo size](https://img.shields.io/github/repo-size/Magicalmutezzzzz/Aviothic-2.0_ResQTech)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Built with Hardhat](https://img.shields.io/badge/Built%20with-Hardhat-yellow)
 ![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-blue)
